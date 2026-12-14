@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-14",
+  "scope": "single HIK vision and existing G integration reference",
+  "python": "3.10.11 Windows x64",
+  "packages": {
+    "numpy": "2.2.6",
+    "opencv-python": "4.13.0.92",
+    "Pillow": "12.2.0",
+    "PyYAML": "6.0.3"
+  },
+  "tests": {
+    "core": 70,
+    "calibration": 11,
+    "total": 81
+  },
+  "python_syntax_files": 34,
+  "python_ast_equivalent_to_deployed_source": true,
+  "camera_cpp_tokens_equivalent": true,
+  "config_changes": [
+    "user confirmed fine_turn_min_deg 0.1 -> 1 degree",
+    "vision.yaml added nonfunctional _comments metadata"
+  ],
+  "roi_and_hsv_values_unchanged": true,
+  "calibration_preserves_comments": true,
+  "markdown_local_links_valid": true,
+  "credential_pattern_scan_passed": true,
+  "hardware_connected": false,
+  "ros_build_this_release": false,
+  "motion_sent": false,
+  "historical_board_tests_not_repeated": 112,
+  "publication_files": 72
+}

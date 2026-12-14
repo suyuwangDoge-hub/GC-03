@@ -1,0 +1,16 @@
+std_msgs/Header header
+uint8 TEAM_UNKNOWN=255
+uint8 ZONE_UNKNOWN=0
+uint8 CONTROL_AUTO=0
+uint8 CONTROL_HOST=1
+uint8 CONTROL_RC=2
+bool stopped
+bool host_timeout
+bool rc_active
+bool encoder_fault
+uint8 flags
+uint8 team
+uint8 start_zone
+bool match_started
+uint8 control_source
+uint16 active_action_id

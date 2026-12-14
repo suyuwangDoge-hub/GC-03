@@ -1,0 +1,67 @@
+{
+  "status": "DEPLOYED",
+  "backup": "/root/GC/backups/calibration_sync_20261214_210658",
+  "files": [
+    {
+      "path": "/root/GC/config/vision.yaml",
+      "sha256": "71372fb46e30a3ccbd327e6e45f99ea488e85a21a08a97a5c0267954a90bb4ce"
+    },
+    {
+      "path": "/root/GC/config/mission.yaml",
+      "sha256": "31c10f306e906a1f6323ae8b80c3a32b6223c7022f39cc9bde7478fb5886b913"
+    },
+    {
+      "path": "/root/GC/ros2_ws/install/gc_robot_control/share/gc_robot_control/config/vision.yaml",
+      "sha256": "71372fb46e30a3ccbd327e6e45f99ea488e85a21a08a97a5c0267954a90bb4ce"
+    },
+    {
+      "path": "/root/GC/ros2_ws/install/gc_robot_control/share/gc_robot_control/config/mission.yaml",
+      "sha256": "31c10f306e906a1f6323ae8b80c3a32b6223c7022f39cc9bde7478fb5886b913"
+    },
+    {
+      "path": "/root/GC/ros2_ws/src/gc_rescue/gc_rescue/mission.py",
+      "sha256": "ed0e1110f40318b2f4676761a6e552b41c947555f12e474c365570eb2bfd1c8c"
+    },
+    {
+      "path": "/root/GC/ros2_ws/src/gc_rescue/test/test_mission.py",
+      "sha256": "9c7a06e4c388615ad5f957649ef315cab4f24dda0dddf17e59dda002392baf74"
+    },
+    {
+      "path": "/root/G/rescue_ws/src/rescue_navigation/scripts/chassis_serial.py",
+      "sha256": "6504cf46034bed0694228b3c02c53e093aa774fa3028618bdf9ba8bab61ef6f5"
+    },
+    {
+      "path": "/root/G/rescue_ws/src/rescue_navigation/test/test_match_ros.py",
+      "sha256": "46dd939c6337b4f343dbb4eb769181cd4151b47961159cb4b70618cadef18e53"
+    }
+  ],
+  "roi": {
+    "grasp_roi_px": [
+      333,
+      823,
+      1041,
+      245
+    ],
+    "roi2_px": [
+      634,
+      373,
+      312,
+      690
+    ],
+    "roi3_px": [
+      359,
+      625,
+      928,
+      125
+    ]
+  },
+  "pixel_to_deg": 0.0310885,
+  "turn_sign": -1,
+  "fine_turn_min_deg": 0.1,
+  "fine_turn_max_deg": 10,
+  "fine_turn_max_tries": 7,
+  "approach_realign_deg": 3,
+  "G_uses_shared_GC_configs": true,
+  "arming_flags_changed": false,
+  "motion_sent": false
+}

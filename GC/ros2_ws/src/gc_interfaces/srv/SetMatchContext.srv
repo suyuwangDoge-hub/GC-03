@@ -1,0 +1,4 @@
+gc_interfaces/MatchContext context
+---
+bool accepted
+string reason

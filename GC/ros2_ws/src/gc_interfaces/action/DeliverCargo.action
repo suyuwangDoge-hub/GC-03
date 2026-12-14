@@ -1,0 +1,18 @@
+uint8 MATERIALS=0
+uint8 CASUALTY=1
+uint8 destination
+uint32 task_id
+---
+bool success
+bool placed
+string reason
+---
+uint8 PHASE_SAFE_ZONE=1
+uint8 PHASE_DROPOFF=2
+uint8 PHASE_WAIT_PLACEMENT=3
+uint8 PHASE_RETURN=4
+uint8 PHASE_ARRIVED_ENTRY=5
+uint8 phase
+uint32 task_id
+uint8 destination
+string side

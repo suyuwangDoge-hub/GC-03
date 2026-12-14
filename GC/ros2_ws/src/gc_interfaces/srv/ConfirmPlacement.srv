@@ -1,0 +1,6 @@
+uint32 task_id
+bool placement_confirmed
+bool resume_navigation
+---
+bool accepted
+string reason

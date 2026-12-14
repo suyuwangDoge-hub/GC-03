@@ -1,0 +1,33 @@
+# ROS / Python 运行产物
+**/build/
+**/install/
+**/log/
+**/logs/
+**/backups/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# 厂商 SDK、模型和采集数据由现有板端环境提供
+**/vendor/
+*.onnx
+*.axmodel
+*.pt
+*.bag
+*.db3
+*.mcap
+
+# 本机凭据与编辑器临时文件
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.tmp
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

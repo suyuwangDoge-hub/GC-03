@@ -1,0 +1,8 @@
+uint8 STOP=0
+uint8 VISION=1
+uint8 NAVIGATION=2
+uint8 mode
+---
+bool accepted
+uint8 active_mode
+string reason

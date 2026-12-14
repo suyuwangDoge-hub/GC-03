@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>gc_hik_camera</name>
+  <version>0.2.0</version>
+  <description>Hikrobot MVS C SDK ROS 2 image acquisition node.</description>
+  <maintainer email="robot@example.invalid">GC Rescue Team</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+</package>

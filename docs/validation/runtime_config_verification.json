@@ -1,0 +1,10 @@
+{
+  "status": "VERIFIED",
+  "source_and_installed_configs_equal": true,
+  "installed_mission_matches_source": true,
+  "roi_validation": true,
+  "both_docking_sides_configured": true,
+  "actual_MaterialVision_config_load": true,
+  "mcu_motion_sent": false,
+  "installed_mission_path": "/root/GC/ros2_ws/install/gc_rescue/lib/python3.10/site-packages/gc_rescue/mission.py"
+}

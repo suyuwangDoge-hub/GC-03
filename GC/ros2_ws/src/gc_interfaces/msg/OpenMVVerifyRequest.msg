@@ -1,0 +1,15 @@
+std_msgs/Header header
+uint8 PURPOSE_PICK=0
+uint8 PURPOSE_PLACEMENT=1
+uint8 DESTINATION_MATERIALS=0
+uint8 DESTINATION_CASUALTY=1
+uint8 DESTINATION_NONE=255
+uint32 task_id
+string mode
+string[] allowed_classes
+uint8 min_count
+uint8 max_count
+uint8 purpose
+uint8 destination
+uint32 target_id
+string expected_class

@@ -1,0 +1,6 @@
+# 本机 Python 3.10 回归测试环境；不是 AX650/ROS/MVS 的系统安装脚本。
+# 板端继续复用已验证的系统 OpenCV、ROS 和 MVS，勿用此文件覆盖系统依赖。
+numpy==2.2.6
+opencv-python==4.13.0.92
+Pillow==12.2.0
+PyYAML==6.0.3

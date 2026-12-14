@@ -1,0 +1,116 @@
+{
+  "method": "User-reported 5 degree counterclockwise and return, largest central green block bbox center; screen viewport pixels normalized to 1440x1080. Command-to-pixel empirical coefficient; not independent physical yaw certification.",
+  "assumed_each_turn_deg": 5,
+  "measurements": [
+    {
+      "image": 1,
+      "saved_image": "source_1.png",
+      "viewport_xywh": [
+        358,
+        142,
+        1540,
+        1156
+      ],
+      "viewport_clipped_bottom_px": 0,
+      "green_bbox_display_px": [
+        407,
+        152,
+        94,
+        75
+      ],
+      "center_raw_px": [
+        424.5194805194805,
+        177.04152249134947
+      ],
+      "source_sha256": "21e3caf97cfc5b72e5de7ddcf8f4f1f5b7ba5a72a1a8092d1f40be28e8b12813"
+    },
+    {
+      "image": 2,
+      "saved_image": "source_2.png",
+      "viewport_xywh": [
+        358,
+        217,
+        1540,
+        1156
+      ],
+      "viewport_clipped_bottom_px": 4,
+      "green_bbox_display_px": [
+        582,
+        167,
+        92,
+        75
+      ],
+      "center_raw_px": [
+        587.2207792207793,
+        191.05536332179932
+      ],
+      "source_sha256": "e5efb53d3f84531990485a869172db488038bfdbf90f96ce79de5ea8edac247d"
+    },
+    {
+      "image": 3,
+      "saved_image": "source_3.png",
+      "viewport_xywh": [
+        358,
+        194,
+        1540,
+        1156
+      ],
+      "viewport_clipped_bottom_px": 0,
+      "green_bbox_display_px": [
+        411,
+        164,
+        94,
+        73
+      ],
+      "center_raw_px": [
+        428.2597402597403,
+        187.318339100346
+      ],
+      "source_sha256": "473a59fa898bf92703c6708ef45bbcc3f7605eca6a1366733f4a5b778fa925ee"
+    }
+  ],
+  "outward_dx_raw_px": 162.70129870129875,
+  "return_dx_raw_px": 158.96103896103898,
+  "return_residual_raw_px": 3.7402597402597735,
+  "outward_deg_per_px": 0.03073116219667943,
+  "return_deg_per_px": 0.03145424836601307,
+  "pixel_to_deg": 0.0310885,
+  "turn_sign": -1,
+  "camera_image_size": [
+    1440,
+    1080
+  ],
+  "roi": {
+    "grasp_roi_px": [
+      333,
+      823,
+      1041,
+      245
+    ],
+    "roi2_px": [
+      634,
+      373,
+      312,
+      690
+    ],
+    "roi3_px": [
+      359,
+      625,
+      928,
+      125
+    ]
+  },
+  "exposure_us": 40000,
+  "motion_performed_this_sync": false,
+  "physical_turn_correction_factor_applied": false,
+  "fine_turn_range_preserved_deg": null,
+  "arming_flags_preserved": true,
+  "fine_turn_range_deg": [
+    0.1,
+    10
+  ],
+  "fine_turn_max_tries": 7,
+  "approach_realign_deg": 3.0,
+  "approach_realign_equivalent_px": 96.49870530903709,
+  "precision_rule": "Proportional pixel error after user confirmation; straight approach except angular error above 3 degrees. Small-angle motion on actual MCU remains to be validated."
+}
