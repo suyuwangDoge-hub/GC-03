@@ -179,7 +179,7 @@ class DockingFrameTest(unittest.TestCase):
 try:
     import cv2
     import numpy as np
-    from gc_rescue.docking_vision import detect_docking
+    from gc_rescue.docking_vision import detect_docking, _black_widths
 except ImportError:
     cv2 = np = detect_docking = None
 
@@ -225,6 +225,95 @@ class DockingVisionTest(unittest.TestCase):
         raw = {'frame_id': 1, 'at': 1., 'docking': result}
         self.assertEqual(Frame.from_dict(raw, [640, 480]).docking, result)
         self.assertEqual(cfg, settings())
+
+    def test_no_purple_does_not_run_edge_or_line_extraction(self):
+        from unittest.mock import patch
+        hsv = np.zeros((480, 640, 3), dtype=np.uint8)
+        empty = np.zeros((480, 640), dtype=np.uint8)
+        with patch('gc_rescue.docking_vision.cv2.Canny') as edges, \
+                patch('gc_rescue.docking_vision.cv2.HoughLinesP') as lines:
+            result = detect_docking(hsv, empty, empty, {})
+        self.assertIsNone(result['divider'])
+        self.assertEqual(result['purple_edges'], [])
+        edges.assert_not_called()
+        lines.assert_not_called()
+
+    def test_multiple_thin_widths_and_perspective_slopes_keep_half_geometry(self):
+        cases = [(1, 380, 380)] + [(thickness, top_x, bottom_x)
+                 for thickness in (3, 7, 13)
+                 for top_x, bottom_x in ((380, 380), (280, 380), (380, 280))]
+        for thickness, top_x, bottom_x in cases:
+            with self.subTest(thickness=thickness, top_x=top_x, bottom_x=bottom_x):
+                hsv, purple, black = self.scene()
+                cv2.line(black, (top_x, 84), (bottom_x, 356), 255, thickness)
+                result = detect_docking(hsv, purple, black, {})
+                self.assertIsNotNone(result['divider'])
+                projected = top_x + (bottom_x-top_x)*(360-84)/(356-84)
+                self.assertAlmostEqual(result['left_midpoint'][0], (100+projected)/2, delta=8.)
+                self.assertAlmostEqual(result['right_midpoint'][0], (540+projected)/2, delta=8.)
+
+    def test_dense_black_background_cannot_become_a_thin_divider(self):
+        hsv, purple, black = self.scene()
+        black[:] = 255
+        self.assertIsNone(detect_docking(hsv, purple, black, {})['divider'])
+        # Dense black on both sides of a white corridor still has broad black
+        # boundaries. They must not replace a missing center divider.
+        for top_x, bottom_x in ((380, 380), (300, 380), (380, 300)):
+            for thickness in (0, 3, 7, 13, 31):
+                with self.subTest(top_x=top_x, bottom_x=bottom_x, thickness=thickness):
+                    black[:] = 255
+                    cv2.fillPoly(black, [np.array([[top_x-50, 80], [bottom_x-50, 360],
+                                                  [bottom_x+50, 360], [top_x+50, 80]])], 0)
+                    if thickness:
+                        cv2.line(black, (top_x, 84), (bottom_x, 356), 255, thickness)
+                    result = detect_docking(hsv, purple, black, {})
+                    if thickness in (0, 31):
+                        self.assertIsNone(result['divider'])
+                    else:
+                        self.assertIsNotNone(result['divider'])
+                        projected = top_x + (bottom_x-top_x)*(360-84)/(356-84)
+                        self.assertAlmostEqual(result['left_midpoint'][0],
+                                               (100+projected)/2, delta=8.)
+                        self.assertAlmostEqual(result['right_midpoint'][0],
+                                               (540+projected)/2, delta=8.)
+
+    def test_short_gap_is_joined_but_missing_middle_does_not_invent_a_divider(self):
+        for gap, expected in ((10, True), (100, False)):
+            with self.subTest(gap=gap):
+                hsv, purple, black = self.scene()
+                middle = 220
+                cv2.line(black, (380, 84), (380, middle-gap//2), 255, 5)
+                cv2.line(black, (380, middle+gap//2), (380, 356), 255, 5)
+                result = detect_docking(hsv, purple, black, {})
+                self.assertEqual(result['divider'] is not None, expected)
+
+    def test_batch_black_width_matches_scalar_rounding_and_stops_at_first_gap(self):
+        # Frozen scalar oracle protects the original rounding, image-boundary
+        # and gap semantics while the production implementation is vectorized.
+        def reference(mask, x, y, nx, ny, radius):
+            height, width = mask.shape
+            count = 0
+            for direction in (-1, 1):
+                for step in range(0 if direction == -1 else 1, radius+1):
+                    px, py = round(x+direction*step*nx), round(y+direction*step*ny)
+                    if not (0 <= px < width and 0 <= py < height and mask[py, px]):
+                        break
+                    count += 1
+            return count
+
+        rng = np.random.default_rng(943)
+        masks = [np.full((23, 31), 255, dtype=np.uint8),
+                 (rng.random((23, 31)) < .7).astype(np.uint8)*255]
+        samples = [(x, y, nx, ny) for x, y in
+                   ((0., 0.), (30., 22.), (10.5, 10.5), (10.5, 11.5), (-.5, 4.5))
+                   for nx, ny in ((1., 0.), (0., 1.), (.6, .8), (-.8, .6))]
+        samples.extend(tuple(p) for p in rng.uniform((-1, -1, -1, -1),
+                                                     (32, 24, 1, 1), (128, 4)))
+        for mask in masks:
+            for radius in (0, 1, 5, 21):
+                actual = _black_widths(mask, samples, radius)
+                expected = [reference(mask, *sample, radius) for sample in samples]
+                self.assertEqual(actual.tolist(), expected)
 
 
 if __name__ == '__main__':

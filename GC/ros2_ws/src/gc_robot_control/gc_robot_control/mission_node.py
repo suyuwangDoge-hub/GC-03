@@ -21,6 +21,7 @@ from gc_rescue.chassis import NAVIGATION, STOP, VISION
 from gc_rescue.core import Frame, Tracker
 from gc_rescue.journal import JsonlEventLog, MissionJournal
 from gc_rescue.mission import MissionController
+from gc_rescue.perception import perception_mode_for_phase
 from gc_rescue.protocol import DRIVE_MM, GRIP, ROTATE_MDEG
 
 
@@ -409,6 +410,8 @@ class MissionNode(Node):
         navigation_doc = yaml.safe_load(Path(navigation_path).read_text(encoding="utf-8"))
         vision_doc = yaml.safe_load(Path(vision_path).read_text(encoding="utf-8")) or {}
         self.cfg = dict(mission_doc["mission"])
+        # 独立 GC 发布任务阶段，并且只消费该阶段切换后采集的新观测。
+        self.cfg["stage_perception"] = True
         self.cfg["navigation"] = navigation_doc["navigation"]
         self.cfg["grasp_roi_px"] = vision_doc.get("grasp_roi_px")
         self.cfg["vision"] = vision_doc
@@ -439,8 +442,13 @@ class MissionNode(Node):
         self.chassis.controller = self.controller
         self.navigation.controller = self.controller
         self.frame = None
+        self.tracking_mode = None
+        self.last_tracked_frame_id = -1
+        self.last_context_phase = None
+        self.last_context_at = float("-inf")
         self.last_observation_error = ""
-        self.create_subscription(String, "/gc/vision/observations", self._observations, 5)
+        self.context_pub = self.create_publisher(String, "/mission/context", 1)
+        self.create_subscription(String, "/gc/vision/observations", self._observations, 1)
         context_qos = QoSProfile(
             depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
             reliability=ReliabilityPolicy.RELIABLE)
@@ -453,7 +461,17 @@ class MissionNode(Node):
             raw = json.loads(msg.data)
             size = raw.pop("camera_size")
             frame = Frame.from_dict(raw, tuple(size))
-            self.tracker.update(frame)
+            expected = perception_mode_for_phase(self.controller.phase)
+            if expected != self.tracking_mode:
+                self.tracker.clear()
+                self.tracking_mode = expected
+                self.last_tracked_frame_id = -1
+            # 上一阶段的迟到观测不参与跟踪，避免首件核查继承取料时的确认次数。
+            if (frame.quality == "OK" and frame.perception_mode == expected
+                    and frame.at >= self.controller.perception_mode_since
+                    and frame.frame_id > self.last_tracked_frame_id):
+                self.tracker.update(frame)
+                self.last_tracked_frame_id = frame.frame_id
             self.frame = frame
             self.last_observation_error = ""
         except Exception as exc:
@@ -478,6 +496,11 @@ class MissionNode(Node):
         self.chassis.tick(now)
         self.controller.tick(self.frame, now)
         self.chassis.heartbeat()
+        phase = self.controller.phase
+        if phase != self.last_context_phase or now-self.last_context_at >= 0.2:
+            self.context_pub.publish(String(data=json.dumps({
+                "phase": phase, "perception_mode": perception_mode_for_phase(phase)})))
+            self.last_context_phase, self.last_context_at = phase, now
 
 
 def main(args=None):

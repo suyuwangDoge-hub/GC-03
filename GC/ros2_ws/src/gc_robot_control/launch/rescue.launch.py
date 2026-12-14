@@ -22,7 +22,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("mcu_device", default_value=""),  # 扩展协议固件的稳定串口路径。
         DeclareLaunchArgument("camera_serial", default_value="00J67375798"),  # 相机 SN，避免多机误选。
-        DeclareLaunchArgument("camera_exposure_us", default_value="40000"),  # μs；改曝光后重核 HSV。
+        DeclareLaunchArgument("camera_exposure_us", default_value="20000"),  # μs；配合提亮，需重新标 HSV。
         Node(package="gc_robot_control", executable="gc_mcu_bridge", name="mcu_bridge",
              parameters=[{"device": mcu_device, "protocol": "aa55_extended"}], output="screen"),
         Node(package="gc_robot_control", executable="gc_chassis_manager", name="chassis_manager",

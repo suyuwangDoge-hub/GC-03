@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -20,7 +21,7 @@ class Value:
 
 
 class FakeCamera:
-    def __init__(self, actual=40000.0, auto=0):
+    def __init__(self, actual=20000.0, auto=0):
         self.actual, self.auto = actual, auto
         self.calls = []
 
@@ -42,6 +43,20 @@ class FakeCamera:
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_capture_queue_keeps_newest_and_rejects_failed_configuration(self):
+        from unittest.mock import Mock
+        camera = Mock()
+        camera.MV_CC_SetImageNodeNum.return_value = 0
+        camera.MV_CC_SetGrabStrategy.return_value = 0
+        calibration.configure_capture_queue(camera, 1)
+        camera.MV_CC_SetImageNodeNum.assert_called_once_with(2)
+        camera.MV_CC_SetGrabStrategy.assert_called_once_with(1)
+        camera.MV_CC_SetImageNodeNum.return_value = 1
+        camera.MV_CC_SetGrabStrategy.reset_mock()
+        with self.assertRaisesRegex(RuntimeError, "MV_CC_SetImageNodeNum"):
+            calibration.configure_capture_queue(camera, 1)
+        camera.MV_CC_SetGrabStrategy.assert_not_called()
+
     def test_linux_arm64_sdk_layout_does_not_require_windows_runtime(self):
         with tempfile.TemporaryDirectory() as temp:
             sdk = Path(temp)
@@ -104,8 +119,8 @@ class CalibrationTests(unittest.TestCase):
 
     def test_manual_exposure_is_set_and_verified_before_use(self):
         camera = FakeCamera()
-        self.assertEqual(calibration.configure_exposure(camera, Value, Value), 40000)
-        self.assertEqual(camera.calls, [("ExposureAuto", 0), ("ExposureTime", 40000.0)])
+        self.assertEqual(calibration.configure_exposure(camera, Value, Value), 20000)
+        self.assertEqual(camera.calls, [("ExposureAuto", 0), ("ExposureTime", 20000.0)])
 
     def test_wrong_exposure_or_auto_mode_cannot_be_accepted(self):
         for camera in (FakeCamera(actual=60000), FakeCamera(auto=1)):
@@ -128,7 +143,7 @@ class CalibrationTests(unittest.TestCase):
             old_bytes = json.dumps(original).encode("utf-8")
             path.write_bytes(old_bytes)
             result, backup = calibration.save_calibration_patch(
-                path, editing, {"roi2_px"}, {"exposure_us": 40000})
+                path, editing, {"roi2_px"}, {"exposure_us": 20000})
             self.assertEqual(result["roi2_px"], editing["roi2_px"])
             self.assertEqual(result["roi3_px"], original["roi3_px"])
             self.assertEqual(result["grasp_roi_px"], original["grasp_roi_px"])
@@ -157,6 +172,65 @@ class CalibrationTests(unittest.TestCase):
             with self.assertRaises(json.JSONDecodeError):
                 calibration.save_calibration_patch(path, {"roi2_px": [1, 1, 2, 2]}, {"roi2_px"}, {})
             self.assertEqual(path.read_text(encoding="utf-8"), "broken configuration")
+
+    def test_brightness_is_applied_before_sampling_and_does_not_mutate_raw_pixels(self):
+        c = calibration.Calibrator.__new__(calibration.Calibrator)
+        c.lock = threading.Lock()
+        c.current_image = calibration.Image.new("RGB", (4, 4), (32, 32, 32))
+        c.brightness_table = calibration.brightness_lut({"gamma": 2., "gain": 1.})
+        c.processed_source = c.processed_image = c.processed_settings = None
+        c._refresh_threshold_text = lambda: None
+        first = c._processed_current()
+        self.assertIs(c._processed_current(), first)
+        c._sample_patch("ordinary", (0, 0, 4, 4))
+        self.assertEqual(c.sample_hsv, (0, 0, c.brightness_table[32]))
+        self.assertGreater(c.sample_hsv[2], 32)
+        self.assertEqual(c.current_image.getpixel((0, 0)), (32, 32, 32))
+        c.brightness_table = calibration.brightness_lut()
+        self.assertIsNot(c._processed_current(), first)
+        self.assertEqual(c._processed_current().getpixel((0, 0)), (32, 32, 32))
+
+    def test_brightness_change_discards_samples_and_pending_drag(self):
+        class Scale:
+            def __init__(self, value): self.value = value
+            def get(self): return self.value
+        c = calibration.Calibrator.__new__(calibration.Calibrator)
+        c.brightness_scales = {"gamma": Scale(1.6), "gain": Scale(1.0)}
+        c.config, c.dirty = {"image_processing": {"gamma": 1., "gain": 1.}}, set()
+        c.sample_hsv, c.sample_color, c.pending_sample = (0, 0, 32), "core", {}
+        c.sample_image, c.drag_start, c.drag_end = object(), (0, 0), (2, 2)
+        c._refresh_threshold_text = lambda: None
+        c._brightness_changed()
+        self.assertEqual(c.config["image_processing"], {"gamma": 1.6, "gain": 1.})
+        self.assertIn("image_processing", c.dirty)
+        for field in ("sample_hsv", "sample_color", "pending_sample", "sample_image", "drag_start", "drag_end"):
+            self.assertIsNone(getattr(c, field))
+
+    def test_saving_brightness_and_color_preserves_roi_and_external_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "vision.yaml"
+            old = {"roi2_px": [2, 2, 20, 20], "external": 42,
+                   "thresholds": {"ordinary": {"lower": [61, 58, 0]}, "core": {"upper": [179, 255, 72]}}}
+            path.write_text(json.dumps(old), encoding="utf-8")
+            pending = {"image_processing": {"gamma": 1.6, "gain": 1.},
+                       "thresholds": {"ordinary": {"lower": [60, 70, 10]}}}
+            result, backup = calibration.save_calibration_patch(
+                path, pending, {"ordinary", "image_processing"}, {"exposure_us": 20000})
+            self.assertEqual(result["image_processing"], pending["image_processing"])
+            self.assertEqual(result["thresholds"]["ordinary"], pending["thresholds"]["ordinary"])
+            self.assertEqual(result["thresholds"]["core"], old["thresholds"]["core"])
+            self.assertEqual(result["roi2_px"], old["roi2_px"])
+            self.assertEqual(result["external"], 42)
+            self.assertEqual(json.loads(backup.read_text(encoding="utf-8")), old)
+
+    def test_invalid_brightness_is_rejected_before_file_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "vision.yaml"
+            path.write_text('{"external": 42}', encoding="utf-8")
+            for settings in ({"gamma": 0}, {"gain": float("nan")}, {"gamma": True}, []):
+                with self.assertRaises(ValueError):
+                    calibration.save_calibration_patch(path, {"image_processing": settings}, {"image_processing"}, {})
+                self.assertEqual(path.read_text(encoding="utf-8"), '{"external": 42}')
 
 
 if __name__ == "__main__":

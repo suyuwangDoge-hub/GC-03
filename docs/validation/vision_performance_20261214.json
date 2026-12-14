@@ -1,0 +1,2686 @@
+{
+  "measurement": "Real callback CPU time including JSON encoding; no ROS transport or camera.",
+  "warning": "Host/synthetic results are not AX650 capture FPS or real-scene accuracy validation.",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.10.11",
+    "opencv": "4.13.0",
+    "numpy": "2.2.6",
+    "opencv_threads": 1
+  },
+  "baseline_ref": "3403fca",
+  "seed": 650,
+  "requested_mode": "all",
+  "baseline_mode_note": "Pre-state-selection revisions ignore --mode and compute their full pipeline.",
+  "baseline_input_note": "baseline_raw receives raw synthetic camera pixels. baseline receives the same corrected pixels as current HSV, but correction is outside its timed callback. Current includes correction. Compare active output fields using baseline, not baseline_raw.",
+  "synthetic_scene_space": "Geometry/colors constructed in processed space, nearest inverse of the configured lookup generates raw camera pixels. No real-scene color calibration is inferred.",
+  "scene_truth_note": "Divider expectations describe scene geometry; inactive detector modes intentionally omit it.",
+  "config": "GC/config/vision.yaml",
+  "configured_exposure_us": 20000,
+  "image_processing": {
+    "gamma": 1.6,
+    "gain": 1.0
+  },
+  "cases": {
+    "white_no_purple": {
+      "size": [
+        1440,
+        1080
+      ],
+      "note": "No purple border: no docking divider expected.",
+      "baseline_raw": {
+        "p50_ms": 14.85245,
+        "p95_ms": 17.393874999999998,
+        "mean_ms": 15.242576666666666,
+        "max_ms": 17.8824,
+        "callback_fps_from_p50": 67.32895919528428,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [],
+            "divider": null
+          }
+        }
+      },
+      "baseline": {
+        "p50_ms": 14.9853,
+        "p95_ms": 17.98817,
+        "mean_ms": 15.411470000000001,
+        "max_ms": 18.6303,
+        "callback_fps_from_p50": 66.73206408947435,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [],
+            "divider": null
+          }
+        }
+      },
+      "modes": {
+        "materials": {
+          "current": {
+            "p50_ms": 11.12105,
+            "p95_ms": 13.353705,
+            "mean_ms": 11.320936666666666,
+            "max_ms": 13.8923,
+            "callback_fps_from_p50": 89.91956694736558,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.6030499973567203,
+              "hsv": 1.7099499964388087,
+              "colors": 7.452600009855814,
+              "docking": 0.0006999762263149023,
+              "processing": 10.78100000449922
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "materials",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "core",
+                  "bbox": [
+                    190,
+                    70,
+                    121,
+                    111
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "injured",
+                  "bbox": [
+                    420,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "danger",
+                  "bbox": [
+                    1070,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [
+                [
+                  1070,
+                  70,
+                  101,
+                  91
+                ]
+              ],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 1.3474716865763574,
+            "changed_output_fields": [
+              "perception_mode"
+            ],
+            "intentional_inactive_output_fields": [
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": true,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "docking": {
+          "current": {
+            "p50_ms": 5.43,
+            "p95_ms": 5.88548,
+            "mean_ms": 5.409003333333334,
+            "max_ms": 6.0302,
+            "callback_fps_from_p50": 184.1620626151013,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.6433999844593927,
+              "hsv": 1.7497500084573403,
+              "colors": 1.586550017236732,
+              "docking": 0.05184998735785484,
+              "processing": 5.106500000692904
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "docking",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 2.7597237569060775,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "verify_first_green": {
+          "current": {
+            "p50_ms": 6.56855,
+            "p95_ms": 7.565224999999998,
+            "mean_ms": 6.662229999999999,
+            "max_ms": 7.8527,
+            "callback_fps_from_p50": 152.24060104589293,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.5969499945640564,
+              "hsv": 1.6214000061154366,
+              "colors": 2.9625500028487295,
+              "docking": 0.000700005330145359,
+              "processing": 6.239400012418628
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "verify_first_green",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 2.2813710788530193,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles"
+            ],
+            "intentional_inactive_output_fields": [
+              "obstacles",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "idle": {
+          "current": {
+            "p50_ms": 0.0116,
+            "p95_ms": 0.014379999999999995,
+            "mean_ms": 0.012103333333333332,
+            "max_ms": 0.0167,
+            "callback_fps_from_p50": 86206.89655172414,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 0.001900014467537403,
+              "hsv": 0.000100000761449337,
+              "colors": 0.000200001522898674,
+              "docking": 0.000100000761449337,
+              "processing": 0.0023000029614195228
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "idle",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 1291.8362068965519,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        }
+      }
+    },
+    "normal_border_divider": {
+      "size": [
+        1440,
+        1080
+      ],
+      "note": "Purple border and a narrow centered divider: both half midpoints expected.",
+      "baseline_raw": {
+        "p50_ms": 18.022,
+        "p95_ms": 19.439955,
+        "mean_ms": 18.14448666666667,
+        "max_ms": 19.6134,
+        "callback_fps_from_p50": 55.48773721007658,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": [
+              449.5,
+              846.0
+            ],
+            "right_midpoint": [
+              990.5,
+              846.0
+            ],
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": [
+              720.0,
+              293.0,
+              720.0,
+              846.0
+            ]
+          }
+        }
+      },
+      "baseline": {
+        "p50_ms": 17.9706,
+        "p95_ms": 23.326334999999993,
+        "mean_ms": 18.86889,
+        "max_ms": 30.78,
+        "callback_fps_from_p50": 55.646444748645,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": [
+              449.5,
+              846.0
+            ],
+            "right_midpoint": [
+              990.5,
+              846.0
+            ],
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": [
+              720.0,
+              293.0,
+              720.0,
+              846.0
+            ]
+          }
+        }
+      },
+      "modes": {
+        "materials": {
+          "current": {
+            "p50_ms": 12.4417,
+            "p95_ms": 14.418905,
+            "mean_ms": 12.70049,
+            "max_ms": 16.1284,
+            "callback_fps_from_p50": 80.37486838615301,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.8493499956093729,
+              "hsv": 1.932750004925765,
+              "colors": 8.17609998921398,
+              "docking": 0.0007500057108700275,
+              "processing": 12.082699991879053
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "materials",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "core",
+                  "bbox": [
+                    190,
+                    70,
+                    121,
+                    111
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "injured",
+                  "bbox": [
+                    420,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "danger",
+                  "bbox": [
+                    1070,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [
+                [
+                  1070,
+                  70,
+                  101,
+                  91
+                ]
+              ],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 1.4443846098202013,
+            "changed_output_fields": [
+              "perception_mode",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": true,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": true
+          }
+        },
+        "docking": {
+          "current": {
+            "p50_ms": 14.442450000000001,
+            "p95_ms": 17.284284999999997,
+            "mean_ms": 14.652386666666667,
+            "max_ms": 17.7121,
+            "callback_fps_from_p50": 69.24032972245013,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.7174500098917633,
+              "hsv": 1.7854500038083643,
+              "colors": 1.7100999975809827,
+              "docking": 8.842250012094155,
+              "processing": 14.096600003540516
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "docking",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": [
+                  449.5,
+                  846.0
+                ],
+                "right_midpoint": [
+                  990.5,
+                  846.0
+                ],
+                "purple_edges": [
+                  [
+                    181.0,
+                    293.0,
+                    1259.0,
+                    293.0
+                  ],
+                  [
+                    188.0,
+                    306.0,
+                    1252.0,
+                    306.0
+                  ],
+                  [
+                    187.0,
+                    833.0,
+                    1266.0,
+                    833.0
+                  ],
+                  [
+                    179.0,
+                    846.0,
+                    1261.0,
+                    846.0
+                  ]
+                ],
+                "divider": [
+                  720.0,
+                  293.0,
+                  720.0,
+                  846.0
+                ]
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 1.2442902693102624,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": 0.0,
+              "right_midpoint": 0.0
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "verify_first_green": {
+          "current": {
+            "p50_ms": 7.15585,
+            "p95_ms": 8.550405,
+            "mean_ms": 7.3445366666666665,
+            "max_ms": 8.6318,
+            "callback_fps_from_p50": 139.74580238546085,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.7799999914132059,
+              "hsv": 1.7751999985193834,
+              "colors": 3.217899997252971,
+              "docking": 0.0007500057108700275,
+              "processing": 6.809950005845167
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "verify_first_green",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [],
+              "purple_regions": [
+                [
+                  174,
+                  294,
+                  1093,
+                  553
+                ]
+              ],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 2.511315916348163,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "obstacles",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": true
+          }
+        },
+        "idle": {
+          "current": {
+            "p50_ms": 0.0111,
+            "p95_ms": 0.013454999999999995,
+            "mean_ms": 0.011309999999999999,
+            "max_ms": 0.0155,
+            "callback_fps_from_p50": 90090.09009009009,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 0.001700012944638729,
+              "hsv": 0.000100000761449337,
+              "colors": 0.000200001522898674,
+              "docking": 0.00014998659025877714,
+              "processing": 0.002100015990436077
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "idle",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 1618.972972972973,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": true
+          }
+        }
+      }
+    },
+    "broad_black": {
+      "size": [
+        1440,
+        1080
+      ],
+      "note": "Broad black fill must not be accepted as a thin divider.",
+      "baseline_raw": {
+        "p50_ms": 165.5912,
+        "p95_ms": 185.424835,
+        "mean_ms": 166.59930666666665,
+        "max_ms": 189.7593,
+        "callback_fps_from_p50": 6.038968254351681,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": null
+          }
+        }
+      },
+      "baseline": {
+        "p50_ms": 168.80095,
+        "p95_ms": 184.90069,
+        "mean_ms": 167.5842066666667,
+        "max_ms": 188.8318,
+        "callback_fps_from_p50": 5.924137275293771,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": null
+          }
+        }
+      },
+      "modes": {
+        "materials": {
+          "current": {
+            "p50_ms": 10.996099999999998,
+            "p95_ms": 12.434314999999998,
+            "mean_ms": 11.185396666666666,
+            "max_ms": 13.7244,
+            "callback_fps_from_p50": 90.94133374560073,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.639850001083687,
+              "hsv": 1.7371999856550246,
+              "colors": 7.2850000142352656,
+              "docking": 0.0006999907782301307,
+              "processing": 10.648850002326071
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "materials",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "core",
+                  "bbox": [
+                    190,
+                    70,
+                    121,
+                    111
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "injured",
+                  "bbox": [
+                    420,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "danger",
+                  "bbox": [
+                    1070,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [
+                [
+                  1070,
+                  70,
+                  101,
+                  91
+                ]
+              ],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 15.350983530524461,
+            "changed_output_fields": [
+              "perception_mode",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": true,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "docking": {
+          "current": {
+            "p50_ms": 14.3967,
+            "p95_ms": 15.635565,
+            "mean_ms": 14.631506666666667,
+            "max_ms": 17.1548,
+            "callback_fps_from_p50": 69.46036244417124,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.5880499850027263,
+              "hsv": 1.651850005146116,
+              "colors": 1.5702499949838966,
+              "docking": 9.193949998007156,
+              "processing": 14.05369998246897
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "docking",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [
+                  [
+                    181.0,
+                    293.0,
+                    1259.0,
+                    293.0
+                  ],
+                  [
+                    188.0,
+                    306.0,
+                    1252.0,
+                    306.0
+                  ],
+                  [
+                    187.0,
+                    833.0,
+                    1266.0,
+                    833.0
+                  ],
+                  [
+                    179.0,
+                    846.0,
+                    1261.0,
+                    846.0
+                  ]
+                ],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 11.724975167920427,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "verify_first_green": {
+          "current": {
+            "p50_ms": 7.01125,
+            "p95_ms": 8.619784999999998,
+            "mean_ms": 7.205846666666667,
+            "max_ms": 9.0302,
+            "callback_fps_from_p50": 142.62791941522553,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.6472000133944675,
+              "hsv": 1.7348999972455204,
+              "colors": 3.261350007960573,
+              "docking": 0.000600004568696022,
+              "processing": 6.7016499961027876
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "verify_first_green",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [],
+              "purple_regions": [
+                [
+                  174,
+                  294,
+                  1093,
+                  553
+                ]
+              ],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 24.075728293813512,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "obstacles",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "idle": {
+          "current": {
+            "p50_ms": 0.01025,
+            "p95_ms": 0.011975,
+            "mean_ms": 0.010503333333333333,
+            "max_ms": 0.0138,
+            "callback_fps_from_p50": 97560.97560975609,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 0.0016999838408082724,
+              "hsv": 0.0,
+              "colors": 0.000200001522898674,
+              "docking": 0.000100000761449337,
+              "processing": 0.0019999861251562834
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "idle",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 16468.385365853657,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        }
+      }
+    },
+    "noisy_black_20": {
+      "size": [
+        1440,
+        1080
+      ],
+      "note": "Stress-only random black pixels; compare geometry, not FPS alone.",
+      "baseline_raw": {
+        "p50_ms": 54.3065,
+        "p95_ms": 57.369859999999996,
+        "mean_ms": 54.42637666666667,
+        "max_ms": 59.4589,
+        "callback_fps_from_p50": 18.414002007126218,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": null
+          }
+        }
+      },
+      "baseline": {
+        "p50_ms": 140.42735,
+        "p95_ms": 148.650015,
+        "mean_ms": 141.11684666666667,
+        "max_ms": 155.122,
+        "callback_fps_from_p50": 7.121119924288253,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": null
+          }
+        }
+      },
+      "modes": {
+        "materials": {
+          "current": {
+            "p50_ms": 26.1085,
+            "p95_ms": 28.132469999999998,
+            "mean_ms": 26.18405,
+            "max_ms": 28.73,
+            "callback_fps_from_p50": 38.3017025106766,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.7011500021908432,
+              "hsv": 1.8519999866839498,
+              "colors": 22.018300005584024,
+              "docking": 0.000700005330145359,
+              "processing": 25.658699989435263
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "materials",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "core",
+                  "bbox": [
+                    190,
+                    70,
+                    121,
+                    111
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "injured",
+                  "bbox": [
+                    420,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "danger",
+                  "bbox": [
+                    1070,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [
+                [
+                  1070,
+                  70,
+                  101,
+                  91
+                ]
+              ],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 5.378606584062661,
+            "changed_output_fields": [
+              "perception_mode",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": true,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "docking": {
+          "current": {
+            "p50_ms": 47.57745,
+            "p95_ms": 50.742305,
+            "mean_ms": 47.663509999999995,
+            "max_ms": 51.6812,
+            "callback_fps_from_p50": 21.018360588892428,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.7502499977126718,
+              "hsv": 1.6990500007523224,
+              "colors": 1.6255499940598384,
+              "docking": 41.924949997337535,
+              "processing": 47.19955001201015
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "docking",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [
+                  [
+                    181.0,
+                    293.0,
+                    1259.0,
+                    293.0
+                  ],
+                  [
+                    188.0,
+                    306.0,
+                    1252.0,
+                    306.0
+                  ],
+                  [
+                    187.0,
+                    833.0,
+                    1266.0,
+                    833.0
+                  ],
+                  [
+                    179.0,
+                    846.0,
+                    1261.0,
+                    846.0
+                  ]
+                ],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 2.951552678842603,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "verify_first_green": {
+          "current": {
+            "p50_ms": 6.818849999999999,
+            "p95_ms": 7.4687399999999995,
+            "mean_ms": 6.822856666666667,
+            "max_ms": 7.9216,
+            "callback_fps_from_p50": 146.652294741782,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.6433000128017738,
+              "hsv": 1.6616000066278502,
+              "colors": 3.095649997703731,
+              "docking": 0.000600004568696022,
+              "processing": 6.4862500003073364
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "verify_first_green",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [],
+              "purple_regions": [
+                [
+                  174,
+                  294,
+                  1093,
+                  553
+                ]
+              ],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 20.593993122007376,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "obstacles",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "idle": {
+          "current": {
+            "p50_ms": 0.0106,
+            "p95_ms": 0.013119999999999998,
+            "mean_ms": 0.010943333333333333,
+            "max_ms": 0.0159,
+            "callback_fps_from_p50": 94339.62264150943,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 0.0016999983927235007,
+              "hsv": 0.000100000761449337,
+              "colors": 0.000200001522898674,
+              "docking": 0.000100000761449337,
+              "processing": 0.002100015990436077
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "idle",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 13247.863207547169,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        }
+      }
+    },
+    "noisy_black_80": {
+      "size": [
+        1440,
+        1080
+      ],
+      "note": "Stress-only random black pixels; compare geometry, not FPS alone.",
+      "baseline_raw": {
+        "p50_ms": 143.55765,
+        "p95_ms": 157.21451499999998,
+        "mean_ms": 145.1163566666667,
+        "max_ms": 187.7241,
+        "callback_fps_from_p50": 6.965842642311294,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": null
+          }
+        }
+      },
+      "baseline": {
+        "p50_ms": 140.14665000000002,
+        "p95_ms": 154.8492,
+        "mean_ms": 141.97958,
+        "max_ms": 185.8344,
+        "callback_fps_from_p50": 7.1353828293434045,
+        "iterations": 30,
+        "stage_p50_ms": {},
+        "output": {
+          "quality": "OK",
+          "roi_visible": true,
+          "camera_size": [
+            1440,
+            1080
+          ],
+          "perception_mode": null,
+          "detections": [
+            {
+              "label": "ordinary",
+              "bbox": [
+                60,
+                60,
+                91,
+                101
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "core",
+              "bbox": [
+                190,
+                70,
+                121,
+                111
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "injured",
+              "bbox": [
+                420,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            },
+            {
+              "label": "danger",
+              "bbox": [
+                1070,
+                70,
+                101,
+                91
+              ],
+              "score": 0.98
+            }
+          ],
+          "obstacles": [
+            [
+              1070,
+              70,
+              101,
+              91
+            ]
+          ],
+          "purple_regions": [
+            [
+              174,
+              294,
+              1093,
+              553
+            ]
+          ],
+          "docking": {
+            "left_midpoint": null,
+            "right_midpoint": null,
+            "purple_edges": [
+              [
+                181.0,
+                293.0,
+                1259.0,
+                293.0
+              ],
+              [
+                188.0,
+                306.0,
+                1252.0,
+                306.0
+              ],
+              [
+                187.0,
+                833.0,
+                1266.0,
+                833.0
+              ],
+              [
+                179.0,
+                846.0,
+                1261.0,
+                846.0
+              ]
+            ],
+            "divider": null
+          }
+        }
+      },
+      "modes": {
+        "materials": {
+          "current": {
+            "p50_ms": 24.82595,
+            "p95_ms": 27.019769999999998,
+            "mean_ms": 24.946473333333333,
+            "max_ms": 27.2186,
+            "callback_fps_from_p50": 40.280432370161066,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.7370999994454905,
+              "hsv": 1.7899999802466482,
+              "colors": 20.990899996832013,
+              "docking": 0.000600004568696022,
+              "processing": 24.47319999919273
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "materials",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "core",
+                  "bbox": [
+                    190,
+                    70,
+                    121,
+                    111
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "injured",
+                  "bbox": [
+                    420,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                },
+                {
+                  "label": "danger",
+                  "bbox": [
+                    1070,
+                    70,
+                    101,
+                    91
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [
+                [
+                  1070,
+                  70,
+                  101,
+                  91
+                ]
+              ],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 5.645167657229634,
+            "changed_output_fields": [
+              "perception_mode",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": true,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "docking": {
+          "current": {
+            "p50_ms": 66.18225000000001,
+            "p95_ms": 69.72032,
+            "mean_ms": 66.17745,
+            "max_ms": 71.409,
+            "callback_fps_from_p50": 15.109791522651463,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.8695500039029866,
+              "hsv": 1.7589000053703785,
+              "colors": 1.6487999964738265,
+              "docking": 60.270000001764856,
+              "processing": 65.843849995872
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "docking",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [
+                  [
+                    181.0,
+                    293.0,
+                    1259.0,
+                    293.0
+                  ],
+                  [
+                    188.0,
+                    306.0,
+                    1252.0,
+                    306.0
+                  ],
+                  [
+                    187.0,
+                    833.0,
+                    1266.0,
+                    833.0
+                  ],
+                  [
+                    179.0,
+                    846.0,
+                    1261.0,
+                    846.0
+                  ]
+                ],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 2.117586664098002,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "verify_first_green": {
+          "current": {
+            "p50_ms": 6.902,
+            "p95_ms": 7.812885,
+            "mean_ms": 7.003266666666667,
+            "max_ms": 7.9311,
+            "callback_fps_from_p50": 144.88554042306578,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 1.6349500074284151,
+              "hsv": 1.775099997757934,
+              "colors": 3.1745500018587336,
+              "docking": 0.0006500049494206905,
+              "processing": 6.599199987249449
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "verify_first_green",
+              "detections": [
+                {
+                  "label": "ordinary",
+                  "bbox": [
+                    60,
+                    60,
+                    91,
+                    101
+                  ],
+                  "score": 0.98
+                }
+              ],
+              "obstacles": [],
+              "purple_regions": [
+                [
+                  174,
+                  294,
+                  1093,
+                  553
+                ]
+              ],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 20.305223123732254,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "obstacles",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": true,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        },
+        "idle": {
+          "current": {
+            "p50_ms": 0.011300000000000001,
+            "p95_ms": 0.014464999999999993,
+            "mean_ms": 0.012026666666666666,
+            "max_ms": 0.0244,
+            "callback_fps_from_p50": 88495.57522123893,
+            "iterations": 30,
+            "stage_p50_ms": {
+              "brightness": 0.0017499987734481692,
+              "hsv": 0.000100000761449337,
+              "colors": 0.000200001522898674,
+              "docking": 0.000200001522898674,
+              "processing": 0.002100015990436077
+            },
+            "output": {
+              "quality": "OK",
+              "roi_visible": true,
+              "camera_size": [
+                1440,
+                1080
+              ],
+              "perception_mode": "idle",
+              "detections": [],
+              "obstacles": [],
+              "purple_regions": [],
+              "docking": {
+                "left_midpoint": null,
+                "right_midpoint": null,
+                "purple_edges": [],
+                "divider": null
+              }
+            }
+          },
+          "comparison": {
+            "speedup_p50": 12402.358407079646,
+            "changed_output_fields": [
+              "perception_mode",
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "intentional_inactive_output_fields": [
+              "detections",
+              "obstacles",
+              "purple_regions",
+              "docking"
+            ],
+            "comparison_note": "Baseline computes every detector on the same brightness-corrected pixels; its lookup is outside baseline timing. Current timing includes its lookup and requested mode only.",
+            "material_and_obstacle_outputs_equal": false,
+            "active_material_detections_equal": true,
+            "purple_regions_equal": false,
+            "midpoint_delta_px_when_both_present": {
+              "left_midpoint": null,
+              "right_midpoint": null
+            },
+            "divider_presence_changed": false
+          }
+        }
+      }
+    }
+  },
+  "report_date": "2026-12-14"
+}

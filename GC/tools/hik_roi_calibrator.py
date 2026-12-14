@@ -1,5 +1,4 @@
 """Live HIK ROI and HSV calibration using the installed MVS SDK, Tk and Pillow."""
-import colorsys
 import copy
 import ctypes
 from datetime import datetime
@@ -9,7 +8,6 @@ import os
 from pathlib import Path
 import platform
 import shutil
-import statistics
 import sys
 import tempfile
 import threading
@@ -18,12 +16,17 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
+import cv2
+import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ros2_ws" / "src" / "gc_rescue"))
+from gc_rescue.image_processing import brightness_lut
+
 CONFIG_PATH = ROOT / "config" / "vision.yaml"
 DLL_HANDLES = []
-EXPOSURE_US = 40000.0
+EXPOSURE_US = 20000.0  # μs；手动曝光，预览提亮由下面的 gamma/gain 软件查表完成。
 ROI_NAMES = {
     "grasp_roi_px": "① ROI1 取料：停车闭爪位置",
     "roi2_px": "② ROI2 投放：所选半区入口中点对准框",
@@ -82,7 +85,7 @@ def configure_exposure(cam, float_type, enum_type):
             raise RuntimeError("关闭自动曝光失败：0x%08X" % rc)
     rc = cam.MV_CC_SetFloatValue("ExposureTime", EXPOSURE_US)
     if rc != 0:
-        raise RuntimeError("设置 40000 μs 曝光失败：0x%08X" % rc)
+        raise RuntimeError("设置 %.0f μs 曝光失败：0x%08X" % (EXPOSURE_US, rc))
     auto = enum_type()
     rc = cam.MV_CC_GetEnumValue("ExposureAuto", auto)
     if rc != 0 or auto.nCurValue != 0:
@@ -91,8 +94,17 @@ def configure_exposure(cam, float_type, enum_type):
     rc = cam.MV_CC_GetFloatValue("ExposureTime", exposure)
     actual = float(exposure.fCurValue)
     if rc != 0 or not math.isfinite(actual) or abs(actual - EXPOSURE_US) > 1.0:
-        raise RuntimeError("曝光读回不为 40000 μs（读回 %s，状态 0x%08X）" % (actual, rc))
+        raise RuntimeError("曝光读回不为 %.0f μs（读回 %s，状态 0x%08X）" % (EXPOSURE_US, actual, rc))
     return actual
+
+
+def configure_capture_queue(cam, latest_only):
+    """Keep only the newest SDK frame instead of displaying an aging FIFO."""
+    for name, value in (("MV_CC_SetImageNodeNum", 2),
+                        ("MV_CC_SetGrabStrategy", latest_only)):
+        rc = getattr(cam, name)(value)
+        if rc != 0:
+            raise RuntimeError("MVS 最新帧策略设置失败 %s: 0x%08X" % (name, rc))
 
 
 def save_calibration_patch(path, config, keys, camera_metadata):
@@ -109,6 +121,9 @@ def save_calibration_patch(path, config, keys, camera_metadata):
             merged[key] = copy.deepcopy(config[key])
         elif key in COLOR_NAMES:
             merged.setdefault("thresholds", {})[key] = copy.deepcopy(config["thresholds"][key])
+        elif key == "image_processing":
+            brightness_lut(config[key])  # 验证后与颜色阈值一起原子保存，不能只保存预览效果。
+            merged[key] = copy.deepcopy(config[key])
         else:
             raise ValueError("未知标定项：" + key)
     merged.setdefault("camera", {}).update(camera_metadata)
@@ -183,13 +198,14 @@ def load_sdk():
     from CameraParams_const import MV_ACCESS_Exclusive, MV_GIGE_DEVICE, MV_USB_DEVICE
     from CameraParams_header import (MV_CC_DEVICE_INFO, MV_CC_DEVICE_INFO_LIST,
                                      MV_CC_PIXEL_CONVERT_PARAM_EX, MV_FRAME_OUT,
-                                     MVCC_FLOATVALUE, MVCC_ENUMVALUE)
+                                     MVCC_FLOATVALUE, MVCC_ENUMVALUE,
+                                     MV_GrabStrategy_LatestImagesOnly)
     from MvCameraControl_class import MvCamera
     from PixelType_header import PixelType_Gvsp_RGB8_Packed
     return (MvCamera, MV_CC_DEVICE_INFO, MV_CC_DEVICE_INFO_LIST,
             MV_CC_PIXEL_CONVERT_PARAM_EX, MV_FRAME_OUT, MV_ACCESS_Exclusive,
             MV_GIGE_DEVICE, MV_USB_DEVICE, PixelType_Gvsp_RGB8_Packed,
-            MVCC_FLOATVALUE, MVCC_ENUMVALUE)
+            MVCC_FLOATVALUE, MVCC_ENUMVALUE, MV_GrabStrategy_LatestImagesOnly)
 
 
 def decode_field(value):
@@ -225,7 +241,8 @@ class HikCapture:
     def _run(self):
         try:
             (MvCamera, device_info_type, device_list_type, convert_type, frame_type,
-             access_exclusive, gige_device, usb_device, rgb_pixel, float_type, enum_type) = load_sdk()
+             access_exclusive, gige_device, usb_device, rgb_pixel, float_type, enum_type,
+             latest_only) = load_sdk()
             rc = MvCamera.MV_CC_Initialize()
             if rc != 0:
                 raise RuntimeError("MVS SDK initialize failed: 0x%08X" % rc)
@@ -270,6 +287,7 @@ class HikCapture:
             if rc != 0:
                 raise RuntimeError("设置连续采图失败: 0x%08X" % rc)
             self.exposure_readback = configure_exposure(self.cam, float_type, enum_type)
+            configure_capture_queue(self.cam, latest_only)
             self.model, self.serial = model, serial
             rc = self.cam.MV_CC_StartGrabbing()
             if rc != 0:
@@ -278,6 +296,8 @@ class HikCapture:
             self.device_info = "%s  SN:%s  手动曝光 %.0f μs" % (
                 model, serial or "unknown", self.exposure_readback)
             self.publish_status("实时采图中：" + self.device_info)
+            output = None
+            output_size = 0
             while not self.stop_event.is_set():
                 frame = frame_type()
                 rc = self.cam.MV_CC_GetImageBuffer(frame, 300)
@@ -287,7 +307,9 @@ class HikCapture:
                     width = int(frame.stFrameInfo.nWidth)
                     height = int(frame.stFrameInfo.nHeight)
                     size = width * height * 3
-                    output = (ctypes.c_ubyte * size)()
+                    if output is None or output_size != size:
+                        output = (ctypes.c_ubyte * size)()
+                        output_size = size
                     params = convert_type()
                     params.nWidth = width
                     params.nHeight = height
@@ -300,6 +322,9 @@ class HikCapture:
                     convert_rc = self.cam.MV_CC_ConvertPixelTypeEx(params)
                     if convert_rc != 0:
                         self.publish_status("MVS 像素转换失败：0x%08X" % convert_rc)
+                        continue
+                    if int(params.nDstLen) != size:
+                        self.publish_status("MVS 像素转换长度错误，丢弃当前帧")
                         continue
                     image_bytes = ctypes.string_at(params.pDstBuffer,
                                                    int(params.nDstLen or size))
@@ -332,6 +357,9 @@ class Calibrator:
         self.root.geometry("1180x900")
         self.lock = threading.Lock()
         self.current_image = None
+        self.preview_image = self.sample_image = None
+        self.processed_source = self.processed_image = None
+        self.processed_settings = None
         self.preview_info = "等待相机"
         self.device_info = ""
         self.display_image = None
@@ -349,7 +377,10 @@ class Calibrator:
         self.fps = 0.0
         self.next_retry_at = time.monotonic() + 1.5
         self.config = self._load_config()
+        self.config.setdefault("image_processing", {"gamma": 1.0, "gain": 1.0})
+        self.brightness_table = brightness_lut(self.config["image_processing"])
         self.dirty = set()
+        self.stale_color_edits = set()
         self.mode_labels = {**ROI_NAMES, **COLOR_NAMES}
         self.mode_keys = {label: key for key, label in self.mode_labels.items()}
 
@@ -365,6 +396,21 @@ class Calibrator:
         ttk.Button(top, text="保存当前项", command=lambda: self._save(current_only=True)).pack(side="left", padx=4)
         ttk.Button(top, text="保存全部修改", command=self._save).pack(side="left", padx=4)
         ttk.Button(top, text="重新连接相机", command=self._reconnect).pack(side="left", padx=4)
+        brightness_row = ttk.Frame(root, padding=(8, 0))
+        brightness_row.pack(fill="x")
+        self.brightness_scales = {}
+        for title, key in (("Gamma（>1 提亮）", "gamma"), ("软件增益", "gain")):
+            ttk.Label(brightness_row, text=title).pack(side="left")
+            scale = tk.Scale(brightness_row, from_=0.25, to=4.0, resolution=0.05,
+                             orient="horizontal", length=180, showvalue=True)
+            scale.set(self.config["image_processing"].get(key, 1.0))
+            scale.configure(command=self._brightness_changed)
+            scale.pack(side="left", padx=(0, 8))
+            self.brightness_scales[key] = scale
+        ttk.Button(brightness_row, text="恢复原亮度", command=self._reset_brightness).pack(side="left", padx=4)
+        ttk.Button(brightness_row, text="保存亮度", command=lambda: self._save(processing_only=True)).pack(side="left", padx=4)
+        ttk.Label(root, text="先调亮度，再重标五类颜色；预览、HSV 取样与正式识别使用同一套参数。",
+                  padding=(8, 2)).pack(fill="x")
         thresholds_row = ttk.Frame(root, padding=(8, 0))
         thresholds_row.pack(fill="x")
         self.tolerance_scales = {}
@@ -410,7 +456,8 @@ class Calibrator:
             return config
         return {
             "camera": {"expected_model": "MV-CA016-10UC", "serial": "", "color_space": "HSV",
-                       "exposure_us": 40000},
+                       "exposure_us": int(EXPOSURE_US)},
+            "image_processing": {"gamma": 1.6, "gain": 1.0},
             "grasp_roi_px": None,
             "roi2_px": None,
             "roi3_px": None,
@@ -462,6 +509,40 @@ class Calibrator:
     def _selected_key(self):
         return self.mode_keys[self.mode.get()]
 
+    def _brightness_changed(self, _value=None):
+        if len(self.brightness_scales) != 2:
+            return
+        settings = {key: float(scale.get()) for key, scale in self.brightness_scales.items()}
+        if settings == self.config.get("image_processing"):
+            return
+        self.brightness_table = brightness_lut(settings)
+        self.config["image_processing"] = settings
+        self.stale_color_edits = self.dirty & set(COLOR_NAMES)
+        self.dirty.add("image_processing")
+        # 旧样本/正在拖动的选区来自旧亮度，不能应用到新参数下的阈值。
+        self.sample_hsv = self.sample_color = self.pending_sample = self.sample_image = None
+        self.preview_image = None  # 新亮度尚未绘制时，不能从旧预览开始颜色框选。
+        self.drag_start = self.drag_end = None
+        self.preview_info = "亮度已改变，请在新画面重新采样五类颜色并保存。"
+        self._refresh_threshold_text()
+
+    def _reset_brightness(self):
+        for scale in self.brightness_scales.values():
+            scale.set(1.0)
+        self._brightness_changed()
+
+    def _processed_current(self):
+        with self.lock:
+            source = self.current_image  # SDK 每帧新建 PIL 图，发布后不修改；无需整帧 copy。
+        if source is None:
+            return None
+        settings = tuple(self.brightness_table)
+        if source is not self.processed_source or settings != self.processed_settings:
+            self.processed_source = source
+            self.processed_settings = settings
+            self.processed_image = source.point(self.brightness_table * 3)
+        return self.processed_image
+
     def _next_item(self):
         keys = list(self.mode_labels)
         selected = keys[(keys.index(self._selected_key()) + 1) % len(keys)]
@@ -469,6 +550,7 @@ class Calibrator:
         self._mode_changed()
 
     def _mode_changed(self, _event=None):
+        self.drag_start = self.drag_end = self.sample_image = None
         selected = self._selected_key()
         if selected in DEFAULT_TOLERANCE:
             h, s, v = DEFAULT_TOLERANCE[selected]
@@ -487,11 +569,14 @@ class Calibrator:
         return canvas_to_image(self._canvas_transform(), x, y)
 
     def _mouse_down(self, event):
+        if self.preview_image is None:
+            return
         point = self._to_image(event.x, event.y)
         if point is None:
             return
         self.drag_start = point
         self.drag_end = point
+        self.sample_image = self.preview_image  # 固定鼠标按下时看到的原尺寸处理帧。
 
     def _mouse_move(self, event):
         if self.drag_start is None:
@@ -520,31 +605,29 @@ class Calibrator:
             self.preview_info = "%s 已标注：%s；保存后点“下一项”" % (ROI_NAMES[key], self.config[key])
             self._refresh_threshold_text()
         else:
-            self._sample_patch(key, (x1, y1, x2, y2))
+            self._sample_patch(key, (x1, y1, x2, y2), image=self.sample_image)
+        self.sample_image = None
 
     def _image_to_canvas(self, point):
         left, top, shown_width, shown_height, full_width, full_height = self.canvas_box
         return left + point[0] * shown_width / full_width, top + point[1] * shown_height / full_height
 
-    def _sample_patch(self, key, rect):
-        image = self.current_image
+    def _sample_patch(self, key, rect, image=None):
+        image = self._processed_current() if image is None else image
         if image is None:
             return
         x1, y1, x2, y2 = rect
         stride = max(1, max(x2 - x1, y2 - y1) // 48)
-        pixels = []
-        for y in range(y1, y2, stride):
-            for x in range(x1, x2, stride):
-                r, g, b = image.getpixel((x, y))
-                h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
-                pixels.append((int(h * 180) % 180, int(s * 255), int(v * 255)))
-        if not pixels:
+        pixels = np.asarray(image.crop(rect))[::stride, ::stride]
+        if not pixels.size:
             return
-        self.sample_hsv = tuple(int(statistics.median(p[i] for p in pixels)) for i in range(3))
+        # 使用与正式识别完全相同的 OpenCV 量化，避免 colorsys 的向下取整差异。
+        hsv = cv2.cvtColor(np.ascontiguousarray(pixels), cv2.COLOR_RGB2HSV).reshape(-1, 3)
+        self.sample_hsv = tuple(int(value) for value in np.median(hsv, axis=0))
         self.sample_color = key
         self.pending_sample = {"rect": rect, "hsv": self.sample_hsv}
         self.preview_info = "%s 样本 HSV(OpenCV)=%s，共 %d 个采样像素" % (
-            COLOR_NAMES[key], self.sample_hsv, len(pixels))
+            COLOR_NAMES[key], self.sample_hsv, len(hsv))
         self._refresh_threshold_text()
 
     def _apply_threshold(self):
@@ -562,8 +645,10 @@ class Calibrator:
         self.config.setdefault("thresholds", {})[self.sample_color] = {
             "enabled": True, "lower": low, "upper": high,
             "sample_hsv": [h, s, v], "tolerance": [th, ts, tv],
+            "image_processing": copy.deepcopy(self.config["image_processing"]),
         }
         self.dirty.add(self.sample_color)
+        self.stale_color_edits.discard(self.sample_color)
         self._refresh_threshold_text()
 
     def _refresh_threshold_text(self):
@@ -593,8 +678,11 @@ class Calibrator:
             states.append("ROI%d %s" % (i, state))
         colors = sum(bool(self.config.get("thresholds", {}).get(k, {}).get("enabled"))
                      for k in COLOR_NAMES)
-        self.completion_status.configure(text=" | ".join(states) + " | 颜色 %d/5 | 未保存项 %d" % (
-            colors, len(self.dirty)))
+        current_colors = sum(
+            self.config.get("thresholds", {}).get(k, {}).get("image_processing")
+            == self.config["image_processing"] for k in COLOR_NAMES)
+        self.completion_status.configure(text=" | ".join(states) + " | 颜色启用 %d/5 | 当前亮度重采样 %d/5 | 未保存项 %d" % (
+            colors, current_colors, len(self.dirty)))
 
     def _refresh(self):
         now = time.monotonic()
@@ -602,8 +690,9 @@ class Calibrator:
             self.capture = HikCapture(self._new_frame, self._set_status, self.config.get("camera", {}))
             self.capture.start()
             self.next_retry_at = now + 3.0
+        image = self._processed_current()
+        self.preview_image = image
         with self.lock:
-            image = self.current_image.copy() if self.current_image is not None else None
             fps = self.fps
             device = self.device_info
         self.status.configure(text="%s | %s | 采图 %.1f FPS | %s" %
@@ -636,19 +725,27 @@ class Calibrator:
             self.canvas_box = None
             self.canvas.create_text(575, 385, fill="white", text=self.preview_info,
                                     width=900, font=("Microsoft YaHei UI", 14))
-        self.root.after(40, self._refresh)
+        # 约 30 Hz 的界面刷新预算包含本次绘图时间，不固定再等 40ms 限为 25Hz。
+        delay_ms = max(1, round(1000 / 30 - (time.monotonic() - now) * 1000))
+        self.root.after(delay_ms, self._refresh)
 
-    def _save(self, current_only=False):
+    def _save(self, current_only=False, processing_only=False):
         selected = self._selected_key()
-        keys = ({selected} & self.dirty) if current_only else set(self.dirty)
+        keys = ({"image_processing"} & self.dirty) if processing_only else (
+            ({selected} & self.dirty) if current_only else set(self.dirty))
+        # 保存颜色时一定同时带上生成该阈值的亮度参数，避免运行时亮度不同。
+        if keys & set(COLOR_NAMES):
+            keys.add("image_processing")
         if not keys:
             messagebox.showinfo("没有修改", "当前没有需要保存的标定修改。")
             return
         try:
+            if keys & self.stale_color_edits:
+                raise ValueError("亮度改变前生成的未保存颜色阈值需重新采样：" + ", ".join(sorted(keys & self.stale_color_edits)))
             if (self.current_image is None or not self.capture.thread.is_alive()
                     or self.capture.exposure_readback is None
                     or time.monotonic() - self.capture.last_frame_at > 1.0):
-                raise ValueError("需要当前真实画面，且手动 40000 μs 曝光已读回确认。请先连接相机。")
+                raise ValueError("需要当前真实画面，且手动 %.0f μs 曝光已读回确认。请先连接相机。" % EXPOSURE_US)
             size = self.current_image.size
             saved_size = self.config.get("camera", {}).get("image_size")
             if saved_size and list(size) != list(saved_size):
@@ -657,7 +754,7 @@ class Calibrator:
                 if not valid_roi(self.config.get(key), size):
                     raise ValueError("ROI 无效或超出当前图像：" + key)
             metadata = {"serial": self.capture.serial, "color_space": "HSV",
-                        "image_size": list(size), "exposure_us": 40000,
+                        "image_size": list(size), "exposure_us": int(EXPOSURE_US),
                         "exposure_actual_us": self.capture.exposure_readback}
             merged, backup = save_calibration_patch(CONFIG_PATH, self.config, keys, metadata)
             self.config["camera"] = merged["camera"]

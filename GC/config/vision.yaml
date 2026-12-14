@@ -1,12 +1,12 @@
 {
   "_comments": {
     "format": "本文件扩展名是 yaml，但实际采用合法 JSON；标定工具用 json.loads 读取。中文说明集中放在 _comments，禁止写 # 或 // 注释。现有程序按指定键读取并忽略本说明映射。",
-    "state": "以下原参数和数值保持原样。三组 ROI 与五类颜色已有用户标注，曝光有 40000 μs 读回记录；这些记录不等于整机实车验收，mission.arming 仍保留 false。",
+    "state": "三组 ROI 和五类 HSV 保留旧 40000 μs 标定数值；当前曝光改为 20000 μs 并启用软件提亮，必须先调亮度，再由用户重新采样五类阈值。原有 arming 仍为 false；历史读回不是新曝光实测。",
     "coordinates": "ROI 格式统一为 [左上 x, 左上 y, 宽 w, 高 h]，单位为 1440×1080 原图像素；原点左上，x 向右、y 向下。移动 x/y 会平移框，增大 w/h 会放宽触发范围；修改分辨率或相机安装后需重标，不能用窗口截图坐标直接替代。",
     "camera.expected_model": "相机型号记录；用于辨认标定来源，无数值大小含义。不是 ROS 驱动的自动型号筛选开关，选机仍看序列号参数。",
     "camera.serial": "标定相机序列号；Windows 标定工具据此选机。ROS 节点由 camera_serial/serial_number 启动参数选机；更换序列号前需确认仍是同一套安装与标定。",
-    "camera.exposure_us": "标定保存的手动曝光配置，单位微秒 μs；当前 40000 μs=40 ms。更长曝光更亮但运动模糊/帧率限制更明显，更短更暗。当前标定工具固定使用代码常量 EXPOSURE_US=40000，ROS 读取独立 exposure_us 参数；单独修改本记录不会设置相机。",
-    "camera.exposure_actual_us": "标定时从 SDK 读回的曝光记录，单位 μs；手改此记录不会设置真实相机，也不能代替新一次读回。",
+    "camera.exposure_us": "μs；当前手动 20000（20ms），标定工具及 ROS 相机默认一致。曝光更短更暗、运动模糊更少；只改本记录不设置 ROS 参数。正式识别先应用 image_processing，再转 HSV，需重新标阈值。",
+    "camera.exposure_actual_us": "历史 SDK 读回 40000.0 μs，保留以免伪造新读回；当前还未连接相机验证 20000 μs。标定工具真实取帧并读回后，保存时才更新此记录。",
     "camera.color_space": "颜色空间记录为 OpenCV HSV；直接把字符串改成 LAB/RGB 不会改变当前检测算法。H 为 0～179（约每单位 2°），S/V 为 0～255。",
     "camera.image_size": "标定原图 [宽,高]，单位像素；当前已实采 1440×1080。该字段不是自动设置相机分辨率的命令，改大/改小后原 ROI、面积、跟踪门限不能直接沿用。",
     "grasp_roi_px": "ROI1 取料闭爪框：物料中心进入此框后，先停车，再用新帧复核，随后闭爪；没有另设夹爪内框。放宽可能更早触发停车/夹取，收窄要求位置更精确。用户已标注，机械对应关系仍需实车验收。",
@@ -32,12 +32,14 @@
     "docking.align_timeout_s": "ROI2 横移及停车确认的总时限（秒）；调大允许更久对准，调小更早停止并报超时。当前 20 为调试起点。",
     "docking.forward_timeout_s": "对接直行及后紫边停车确认的总时限（秒）；调大允许更久前进，调小更早超时停车，不能代替距离/边界保护。当前 15 为调试起点。",
     "docking.rear_gate_px": "已初始化前/后紫边在相邻帧中允许的 x/y 中点变化门限（原图像素）；调大可接收更大位移但更易关联到其他边，调小更严格且更易丢边 HOLD。当前 60 待真实图像验证。",
-    "docking.optional_geometry": "未写入本 JSON 的几何项仍用代码默认：min_edge_length_px=30、min_edge_overlap_px=20、rear_pair_separation_px=12、purple_edge_merge_px=10、divider_max_width_px=20，均为像素，均待实车验证；具体调节影响见 docking.py/docking_vision.py 中文注释。"
+    "docking.optional_geometry": "未写入本 JSON 的几何项仍用代码默认：min_edge_length_px=30、min_edge_overlap_px=20、rear_pair_separation_px=12、purple_edge_merge_px=10、divider_max_width_px=20，均为像素，均待实车验证；具体调节影响见 docking.py/docking_vision.py 中文注释。",
+    "image_processing.gamma": "软件提亮 Gamma，无单位 0.25～4.0；>1 提亮暗部，<1 变暗，1 不改变 Gamma。默认 1.6 只是调节起点，不代表当前现场人眼已验收；在标阈值工具里调至看清再重新采样五类颜色。",
+    "image_processing.gain": "软件线性增益，无单位 0.25～4.0；1 不放大，增大会提亮并更易高光截断。不是相机硬件 gain_db；与 Gamma 合成一个 256 项查表，预览、取样、正式识别在 RGB/BGR 转 HSV 前使用同一表。"
   },
   "camera": {
     "expected_model": "MV-CA016-10UC",
     "serial": "00J67375798",
-    "exposure_us": 40000,
+    "exposure_us": 20000,
     "color_space": "HSV",
     "image_size": [
       1440,
@@ -204,5 +206,9 @@
     "align_timeout_s": 20.0,
     "forward_timeout_s": 15.0,
     "rear_gate_px": 60
+  },
+  "image_processing": {
+    "gamma": 1.6,
+    "gain": 1.0
   }
 }

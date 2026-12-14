@@ -3,6 +3,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 import math
 
+from .perception import PERCEPTION_MODES
+
 MATERIALS = ("ordinary", "core", "injured", "danger")
 
 
@@ -52,6 +54,7 @@ class Frame:
     height: int = 0
     purple_regions: list = field(default_factory=list)
     docking: dict = field(default_factory=dict)
+    perception_mode: str = None
 
     @classmethod
     def from_dict(cls, raw, camera_size):
@@ -66,6 +69,9 @@ class Frame:
             raise ValueError("FRAME_QUALITY")
         if type(raw.get("roi_visible", True)) is not bool:
             raise ValueError("ROI_VISIBILITY")
+        mode = raw.get("perception_mode")
+        if mode is not None and mode not in PERCEPTION_MODES:
+            raise ValueError("PERCEPTION_MODE")
         for key, limit in (("detections", 128), ("obstacles", 128),
                            ("purple_regions", 32)):
             if not isinstance(raw.get(key, []), list) or len(raw.get(key, [])) > limit:
@@ -107,7 +113,7 @@ class Frame:
             raise ValueError("DOCKING_DIVIDER")
         return cls(raw["frame_id"], float(raw["at"]), detections, obstacles,
                    raw.get("roi_visible", True), raw.get("quality", "OK"),
-                   camera_size[0], camera_size[1], purple_regions, docking)
+                   camera_size[0], camera_size[1], purple_regions, docking, mode)
 
 
 class Tracker:

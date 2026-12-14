@@ -22,10 +22,15 @@ import yaml
 from gc_rescue.core import Frame, Tracker, contains
 from gc_rescue.docking import DockingController
 from gc_rescue.protocol import ROTATE_MDEG
+from gc_rescue.perception import PERCEPTION_SWITCH_TIMEOUT_S, perception_mode_for_phase
 from gc_robot_control.mission_node import McuActionPort
 from field_motion import (ZERO, clip, enters_bay, destination, follow, heading, limit_xy,
                           observation, obstacle_cells, obstructed, wrap)
 from gc_link import Pickup
+
+
+def perception_for_phase(phase):
+    return perception_mode_for_phase(phase)
 
 
 def planar(position, q):
@@ -98,6 +103,8 @@ class Match(Node):
         self.times = {}
         self.trip, self.slot = 1, ''
         self.frame = self.pickup = None
+        self.frame_mode = None
+        self.vision_waiting = False
         self.first_done = False
         self.cargo_task = None
         self.entry_arrived_task_id = None
@@ -114,6 +121,7 @@ class Match(Node):
         self.last_plan = self.last_report = float('-inf')
         self.nav_cmd = self.output = ZERO
         self.last_tick = self.changed = time.monotonic()
+        self.perception_mode_since = self.changed
         self.create_timer(0.04, self.tick)
 
     def ready(self, source, msg):
@@ -182,9 +190,22 @@ class Match(Node):
         try:
             raw = json.loads(m.data)
             self.frame = Frame.from_dict(raw, raw['camera_size'])
+            # 缺少模式的旧全量观测不自动视作“所有模式都可用”。保留合法帧仅用于
+            # 原有新鲜度守卫，控制需等待新节点明确标记对应模式的切换后图像。
+            mode = raw.get('perception_mode')
+            self.frame_mode = mode if isinstance(mode, str) else None
         except (KeyError, ValueError, TypeError) as exc:
             self.frame = None
+            self.frame_mode = None
             self.get_logger().warning(f'Invalid GC frame: {exc}', throttle_duration_sec=2.0)
+
+    def perception_blocker(self):
+        expected = perception_for_phase(self.state)
+        if (self.frame_mode == expected and self.frame is not None
+                and self.frame.at >= self.perception_mode_since):
+            return ''
+        observed = self.frame_mode or 'missing mode'
+        return f'waiting for vision mode {expected}; observed {observed}'
 
     def start_pickup(self, now):
         self.pickup = Pickup(self.gc, self.team, self.zone, self.trip, self.first_done,
@@ -251,6 +272,8 @@ class Match(Node):
         return ''
 
     def change(self, state, now):
+        if perception_for_phase(state) != perception_for_phase(self.state):
+            self.perception_mode_since = now
         self.state, self.changed = state, now
         self.last_report = float('-inf')
         self.nav_cmd = ZERO
@@ -502,7 +525,9 @@ class Match(Node):
         cmd = ZERO
         if self.state != 'END':
             reason = self.blocker(now)
+            vision_reason = self.perception_blocker() if not reason else ''
             if self.state in ('WAIT', 'READY'):
+                reason = reason or vision_reason
                 state = 'WAIT' if reason else 'READY'
                 if self.reason != reason or self.state != state:
                     self.reason = reason
@@ -513,7 +538,17 @@ class Match(Node):
                 self.end(reason)
             elif now - self.started >= self.cfg['match_seconds']:
                 self.end('match time elapsed')
+            elif vision_reason:
+                # 模式交接只停车等待，不把上一材料帧送进停靠控制器而触发永久 HOLD。
+                # 图像过期、硬件异常及总比赛时限仍由上方原有守卫立即处理。
+                self.reason = vision_reason
+                self.vision_waiting = True
+                if now - self.perception_mode_since > PERCEPTION_SWITCH_TIMEOUT_S:
+                    self.end('vision mode switch timeout: ' + vision_reason)
             else:
+                if self.vision_waiting:
+                    self.reason = ''
+                    self.vision_waiting = False
                 cmd = self.advance(now, dt)
                 if not all(math.isfinite(v) for v in cmd):
                     self.end('invalid velocity')
@@ -521,6 +556,9 @@ class Match(Node):
                 elif cmd != ZERO:
                     cmd = (*limit_xy(cmd[0], cmd[1], self.cfg['max_speed']),
                            clip(cmd[2], self.cfg['max_wz']))
+            # 视觉切换等待期间，MCU 已接收的离散转角仍可能正在执行；照常检查
+            # 扫掠轮廓，不能因本次 host 速度为零而绕开原有边界/障碍保护。
+            if self.state != 'END':
                 action = self.mcu.active_request
                 turning = (action and action[0] == ROTATE_MDEG and
                            self.mcu.status(self.mcu.active_token) in

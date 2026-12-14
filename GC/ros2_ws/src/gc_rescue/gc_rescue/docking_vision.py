@@ -11,6 +11,9 @@ def _mid(line):
 
 def _horizontal_edges(mask, cfg):
     height, width = mask.shape
+    # 空紫色 mask 不可能产生入口边；避免取料视角也对整张空图执行 Canny/Hough。
+    if not cv2.countNonZero(mask):
+        return []
     # 最短横向紫边（原图像素）：调大减少小噪声但会漏掉较远边；与控制器的同名门限保持一致，待实拍验证。
     minimum = max(20, int(cfg.get('min_edge_length_px', 30)))
     # Canny 的 50/150 是二值 mask 的边缘梯度门限，不是颜色 HSV 阈值；不改变已标注的紫色范围。
@@ -60,16 +63,26 @@ def _horizontal_edges(mask, cfg):
     return sorted(result, key=lambda e: _mid(e)[1])
 
 
-def _black_width(mask, x, y, nx, ny, radius):
-    """Contiguous perpendicular black run through a putative divider center."""
+def _black_widths(mask, samples, radius):
+    """Batch perpendicular run widths, retaining half-even pixel rounding.
+
+    Each sample is (x, y, normal_x, normal_y). The negative run includes the
+    center, and the positive run starts one pixel away, matching the original
+    scalar test even when a Hough edge lands just outside the black paint.
+    """
+    samples = np.asarray(samples, dtype=np.float64).reshape(-1, 4)
+    if not len(samples):
+        return np.empty(0, dtype=np.int64)
     height, width = mask.shape
-    count = 0
+    count = np.zeros(len(samples), dtype=np.int64)
     for direction in (-1, 1):
-        for step in range(0 if direction == -1 else 1, radius+1):
-            px, py = round(x+direction*step*nx), round(y+direction*step*ny)
-            if not (0 <= px < width and 0 <= py < height and mask[py, px]):
-                break
-            count += 1
+        steps = np.arange(0 if direction == -1 else 1, radius+1, dtype=np.float64)
+        px = np.rint(samples[:, 0, None] + direction*steps*samples[:, 2, None]).astype(np.int64)
+        py = np.rint(samples[:, 1, None] + direction*steps*samples[:, 3, None]).astype(np.int64)
+        inside = (px >= 0) & (px < width) & (py >= 0) & (py < height)
+        black = mask[np.clip(py, 0, height-1), np.clip(px, 0, width-1)] != 0
+        # 累积 AND 在第一个非黑像素/越界处截断，不能简单统计整条截线的所有黑点。
+        count += np.logical_and.accumulate(inside & black, axis=1).sum(axis=1)
     return count
 
 
@@ -115,7 +128,11 @@ def detect_docking(hsv, purple_mask, black_mask, vision_cfg):
     crop = black[ylo:yhi, xlo:xhi]
     # 黑线至少覆盖估计纵深的 55%；提高比例更排斥短黑物，也更易漏掉被遮挡的真正分隔线。
     minimum = max(10, int(depth*.55))
-    raw = cv2.HoughLinesP(crop, 1, np.pi/180, threshold=max(10, minimum//2),
+    # 黑像素占多数时，填充区域的 Hough 投票会拖慢整帧；只对其边缘生成候选。
+    # 稀疏细线保留原有填充候选，避免额外 Canny 代价及线中心漂移。此比例只选
+    # 择候选计算方式，不改 HSV、原图范围、尺寸或完整 black mask 的宽度复核。
+    support = cv2.Canny(crop, 50, 150) if cv2.countNonZero(crop) > crop.size//2 else crop
+    raw = cv2.HoughLinesP(support, 1, np.pi/180, threshold=max(10, minimum//2),
                           minLineLength=minimum, maxLineGap=max(5, int(depth*.10)))
     if raw is None:
         return result
@@ -123,7 +140,7 @@ def detect_docking(hsv, purple_mask, black_mask, vision_cfg):
     max_width = float(cfg.get('divider_max_width_px', 20))
     # 距前沿左右外端至少留 8px 或 12% 宽度，排除把外边框当分隔线；比例调大将压缩可接受分隔线位置。
     margin = max(8., (front[2]-front[0])*.12)
-    candidates = []
+    geometry, samples = [], []
     for item in raw[:512]:
         x1, y1, x2, y2 = map(float, item[0])
         x1, x2, y1, y2 = x1+xlo, x2+xlo, y1+ylo, y2+ylo
@@ -139,15 +156,15 @@ def detect_docking(hsv, purple_mask, black_mask, vision_cfg):
             continue
         length = math.hypot(x2-x1, span)
         nx, ny = span/length, -(x2-x1)/length
-        widths = [_black_width(black, x1+(x2-x1)*fraction, y1+span*fraction,
-                               nx, ny, int(max_width)+1)
-                  for fraction in (.15, .35, .5, .65, .85)]
-        # Hough on a filled mask can land at its boundary. Width tests exclude
-        # broad black triangles/objects even when one edge is straight and long.
-        if sum(0 < value <= max_width for value in widths) < 4:
-            continue
         score = span-.05*abs(xf-(front[0]+front[2])/2)
-        candidates.append((score, xr, xf))
+        geometry.append((score, xr, xf))
+        samples.extend((x1+(x2-x1)*fraction, y1+span*fraction, nx, ny)
+                       for fraction in (.15, .35, .5, .65, .85))
+    if not geometry:
+        return result
+    widths = _black_widths(black, samples, int(max_width)+1).reshape(-1, 5)
+    valid = np.count_nonzero((widths > 0) & (widths <= max_width), axis=1) >= 4
+    candidates = [candidate for candidate, keep in zip(geometry, valid) if keep]
     if not candidates:
         return result
     _, xr, xf = max(candidates)

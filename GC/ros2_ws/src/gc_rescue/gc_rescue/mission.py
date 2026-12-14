@@ -5,6 +5,7 @@ from .chassis import NAVIGATION, STOP, VISION, Twist, ZERO
 from .core import choose_target, contains, usable
 from .protocol import GRIP
 from .docking import DockingController
+from .perception import PERCEPTION_SWITCH_TIMEOUT_S, perception_mode_for_phase
 
 
 class MissionController:
@@ -45,6 +46,8 @@ class MissionController:
         self.motion_returning = False
         self.motion_signature = None
         self.search_started_at = None
+        self.perception_mode_since = 0.0
+        self.perception_waiting = False
         self._event("startup", phase=self.phase)
 
     def _event(self, name, **fields):
@@ -55,6 +58,8 @@ class MissionController:
 
     def _transition(self, state, phase, now, reason=""):
         old = {"state": self.state, "phase": self.phase}
+        if perception_mode_for_phase(phase) != perception_mode_for_phase(self.phase):
+            self.perception_mode_since = now
         self.state, self.phase, self.reason = state, phase, reason
         self._last_transition_at = now
         if phase == "SEARCH" and old["phase"] != "SEARCH":
@@ -311,6 +316,34 @@ class MissionController:
         self.chassis.command(VISION, ZERO, now)
         self._transition(self.state, "OBSTACLE_STOP", now, "VISIBLE_OBSTACLE")
 
+    def _perception_ready(self, frame, now):
+        """Wait stopped for a new stage result without consuming the old one.
+
+        Standalone MissionNode enables stage_perception. Legacy callers and G's
+        pickup adapter retain their existing contract; G gates the full pickup
+        at its outer mission handover instead.
+        """
+        expected = perception_mode_for_phase(self.phase)
+        if not self.cfg.get("stage_perception", False) or expected == "idle":
+            self.perception_waiting = False
+            return True
+        if (frame is None or frame.quality != "OK"
+                or not 0 <= now-frame.at <= self.cfg["frame_timeout_s"]):
+            self._hold(now, "PERCEPTION_LOST_OR_INVALID")
+            return False
+        if frame.perception_mode == expected and frame.at >= self.perception_mode_since:
+            self.perception_waiting = False
+            return True
+        if getattr(self.chassis, "mode", STOP) == VISION:
+            self.chassis.command(VISION, ZERO, now)
+        if not self.perception_waiting:
+            self._event("perception_wait", t=now, expected=expected,
+                        observed=frame.perception_mode)
+            self.perception_waiting = True
+        if now-self.perception_mode_since >= PERCEPTION_SWITCH_TIMEOUT_S:
+            self._hold(now, "PERCEPTION_MODE_SWITCH_TIMEOUT:" + expected)
+        return False
+
     def tick(self, frame, now):
         self.now = now
         self.raw_frame = frame
@@ -319,6 +352,8 @@ class MissionController:
             return
         if getattr(self.actions, "error", ""):
             self._hold(now, "MCU_ACTION_LINK:" + self.actions.error)
+            return
+        if not self._perception_ready(frame, now):
             return
         previous_frame_id = self.last_frame_id
         fresh = self._fresh_frame(frame, now)
