@@ -1,12 +1,12 @@
 {
   "_comments": {
     "format": "本文件扩展名是 yaml，但实际采用合法 JSON；标定工具用 json.loads 读取。中文说明集中放在 _comments，禁止写 # 或 // 注释。现有程序按指定键读取并忽略本说明映射。",
-    "state": "三组 ROI 和五类 HSV 保留旧 40000 μs 标定数值；当前曝光改为 20000 μs 并启用软件提亮，必须先调亮度，再由用户重新采样五类阈值。原有 arming 仍为 false；历史读回不是新曝光实测。",
+    "state": "三组 ROI 未改；已用 20000 μs 曝光和软件提亮 Gamma=2.3、Gain=1.75 重新采样五类 HSV 阈值。原有 arming 仍为 false；实际曝光读回值以 camera.exposure_actual_us 为准。",
     "coordinates": "ROI 格式统一为 [左上 x, 左上 y, 宽 w, 高 h]，单位为 1440×1080 原图像素；原点左上，x 向右、y 向下。移动 x/y 会平移框，增大 w/h 会放宽触发范围；修改分辨率或相机安装后需重标，不能用窗口截图坐标直接替代。",
     "camera.expected_model": "相机型号记录；用于辨认标定来源，无数值大小含义。不是 ROS 驱动的自动型号筛选开关，选机仍看序列号参数。",
     "camera.serial": "标定相机序列号；Windows 标定工具据此选机。ROS 节点由 camera_serial/serial_number 启动参数选机；更换序列号前需确认仍是同一套安装与标定。",
     "camera.exposure_us": "μs；当前手动 20000（20ms），标定工具及 ROS 相机默认一致。曝光更短更暗、运动模糊更少；只改本记录不设置 ROS 参数。正式识别先应用 image_processing，再转 HSV，需重新标阈值。",
-    "camera.exposure_actual_us": "历史 SDK 读回 40000.0 μs，保留以免伪造新读回；当前还未连接相机验证 20000 μs。标定工具真实取帧并读回后，保存时才更新此记录。",
+    "camera.exposure_actual_us": "标定工具连接相机后保存的 SDK 曝光读回值（μs）；本次保存记录为 20000.0 μs。更换相机后应重新核验。",
     "camera.color_space": "颜色空间记录为 OpenCV HSV；直接把字符串改成 LAB/RGB 不会改变当前检测算法。H 为 0～179（约每单位 2°），S/V 为 0～255。",
     "camera.image_size": "标定原图 [宽,高]，单位像素；当前已实采 1440×1080。该字段不是自动设置相机分辨率的命令，改大/改小后原 ROI、面积、跟踪门限不能直接沿用。",
     "grasp_roi_px": "ROI1 取料闭爪框：物料中心进入此框后，先停车，再用新帧复核，随后闭爪；没有另设夹爪内框。放宽可能更早触发停车/夹取，收窄要求位置更精确。用户已标注，机械对应关系仍需实车验收。",
@@ -45,7 +45,7 @@
       1440,
       1080
     ],
-    "exposure_actual_us": 40000.0
+    "exposure_actual_us": 20000.0
   },
   "grasp_roi_px": [
     333,
@@ -69,117 +69,137 @@
     "ordinary": {
       "enabled": true,
       "lower": [
-        61,
-        58,
-        0
+        63,
+        0,
+        26
       ],
       "upper": [
-        77,
-        238,
-        135
+        79,
+        163,
+        226
       ],
       "sample_hsv": [
-        69,
-        148,
-        35
+        71,
+        73,
+        126
       ],
       "tolerance": [
         8,
         90,
         100
-      ]
+      ],
+      "image_processing": {
+        "gamma": 2.3,
+        "gain": 1.75
+      }
     },
     "core": {
       "enabled": true,
       "lower": [
         0,
         0,
-        0
+        16
       ],
       "upper": [
         179,
         255,
-        72
+        146
       ],
       "sample_hsv": [
         90,
-        51,
-        7
+        28,
+        81
       ],
       "tolerance": [
         90,
         255,
         65
-      ]
+      ],
+      "image_processing": {
+        "gamma": 2.3,
+        "gain": 1.75
+      }
     },
     "injured": {
       "enabled": true,
       "lower": [
-        0,
-        112,
-        0
+        4,
+        39,
+        86
       ],
       "upper": [
-        16,
-        255,
-        180
+        20,
+        239,
+        255
       ],
       "sample_hsv": [
-        8,
-        212,
-        80
+        12,
+        139,
+        186
       ],
       "tolerance": [
         8,
         100,
         100
-      ]
+      ],
+      "image_processing": {
+        "gamma": 2.3,
+        "gain": 1.75
+      }
     },
     "danger": {
       "enabled": true,
       "lower": [
-        98,
-        75,
-        0
+        96,
+        1,
+        41
       ],
       "upper": [
-        118,
-        255,
-        147
+        116,
+        201,
+        241
       ],
       "sample_hsv": [
-        108,
-        175,
-        47
+        106,
+        101,
+        141
       ],
       "tolerance": [
         10,
         100,
         100
-      ]
+      ],
+      "image_processing": {
+        "gamma": 2.3,
+        "gain": 1.75
+      }
     },
     "purple": {
       "enabled": true,
       "lower": [
-        128,
-        5,
-        0
+        129,
+        0,
+        57
       ],
       "upper": [
-        144,
-        205,
-        161
+        145,
+        145,
+        255
       ],
       "sample_hsv": [
-        136,
-        105,
-        61
+        137,
+        45,
+        157
       ],
       "tolerance": [
         8,
         100,
         100
-      ]
+      ],
+      "image_processing": {
+        "gamma": 2.3,
+        "gain": 1.75
+      }
     }
   },
   "minimum_area_px": {
@@ -208,7 +228,7 @@
     "rear_gate_px": 60
   },
   "image_processing": {
-    "gamma": 1.6,
-    "gain": 1.0
+    "gamma": 2.3,
+    "gain": 1.75
   }
 }
